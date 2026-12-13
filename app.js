@@ -102,8 +102,13 @@ function updateSlider(id, label) {
 function resetButton() {
   return `<button id="reset" class="reset">${icon("reset",16)} Reset</button>`;
 }
-function note(title, text) {
-  return `<details><summary>${title}</summary><p>${text}</p></details>`;
+function explanation(question, idea, method) {
+  return `<details>
+    <summary>How it works · ${question}</summary>
+    <p>${idea}</p>
+    <div class="inspection"><strong>With your settings</strong><span id="worked-example"></span></div>
+    <p>${method}</p>
+  </details>`;
 }
 const fmt = value => value.toLocaleString("en-US", {maximumFractionDigits: 3});
 const percent = v => (v > 0 && v < .0001 ? Number((100*v).toPrecision(4)) : fmt(100*v)) + "%";
@@ -141,7 +146,9 @@ function showBits() {
       <p class="hint">Select a count to compare probabilities.</p>
       <div class="inspection" id="inspect" aria-live="polite"></div>
     </div>
-    ${note("What changes around 50%?", "Try 49%, 50% and 51%. At 50%, only three counts occur in the maximizing distribution. You see either 3, 6 or 10 ones. The mass at 10 is exactly 1/56, while ten fully independent fair bits give 1/1,024. To generate a bit string from the maximizing distribution, draw a count and place that many ones uniformly among the ten positions.")}`;
+    ${explanation("Why can ten ones be more likely?",
+      "There are 210 ways to pick four of the ten bits. With independence within each group, the chance of four ones is <i>p</i>⁴, where <i>p</i> is the chance of a single 1. This fixes the average number of groups with four ones but leaves room to change how often all ten bits are 1.",
+      "The same averages for group sizes 1 through 4 fix the mean of any degree-four polynomial in the count of ones. The calculator picks one that equals 1 at ten and is nonnegative at all other possible counts. Its mean bounds the chance of ten ones from above. The blue distribution reaches that bound. Try 49%, 50% and 51% to see which counts change.")}`;
   const buttons = [...$("bars").children];
   let result;
   function inspect(i) {
@@ -161,6 +168,9 @@ function showBits() {
     $("exact").textContent = fraction(law[10]) + " exactly";
     $("baseline").textContent = percent(independent[10]);
     $("ratio").textContent = ratio(optimal[10]/independent[10]) + "×";
+    const counts = law.flatMap(([n], i) => n > 0 ? [i] : []);
+    const average = 210 * t ** 4 / 100 ** 4;
+    $("worked-example").textContent = `At ${t}%, both distributions average 210 × ${t/100}⁴ = ${average} all-one groups of four per draw. The blue distribution gives ${counts.slice(0,-1).join(", ")} or 10 ones. The chance of ten ones is ${fraction(law[10])}.`;
     const scale = Math.ceil(5*Math.max(...optimal, ...independent))/5;
     $("ticks").innerHTML = [4,3,2,1,0].map(i=>`<span>${percent(i*scale/4)}</span>`).join("");
     buttons.forEach((b,i) => {
@@ -209,7 +219,9 @@ function showParity() {
         <p id="other-info"></p>
       </div>
     </div>
-    ${note("How do the clues work?", "At each marked point (x, y), the rule gives a number. For example, x + 16y at (−1, 1) gives 15. Two of our primes divide it, so the three clues are “any”, “even” and “2”. All three primes divide 0. Points have coprime coordinates inside x² + y² ≤ R², with one of each opposite pair shown. Each prime q gives q + 1 possible lines through the origin modulo q. The 4 × 6 × 8 combinations give 192 rules. A rule stays in the list only if it matches every clue of the chosen type.")}`;
+    ${explanation("What does each clue hide?",
+      "Count how many of 3, 5 and 7 divide the output of a rule. All three divide zero. <b>Any or none</b> groups counts 1, 2 and 3 together. <b>Odd or even</b> separates 1 from 2 but treats 0 and 2 alike. Either clue can distinguish rules that the other misses.",
+      "For each prime <i>q</i>, the points satisfying a nontrivial rule <i>ax + by</i> ≡ 0 modulo <i>q</i> form one of <i>q</i> + 1 lines through the origin. Combining one line per prime gives 4 × 6 × 8 = 192 possibilities. The calculator tests each one at every marked point. It uses coprime coordinates with x² + y² ≤ R² and keeps one point from each opposite pair. A unique match identifies a divisibility pattern within this set.")}`;
 
   function describe(rule) {
     const [x,y] = selected;
@@ -223,7 +235,25 @@ function showParity() {
     selected = point;
     for (const b of $("lattice").querySelectorAll("button")) pressed(b, model.points[b.dataset.i] === point);
     $("point-info").innerHTML = `<strong>(${point.join(", ")})</strong>${describe(model.target)}`;
-    $("other-info").innerHTML = describe(model.matches[mode][Number($("alternative").value)]);
+    const candidates = model.matches[mode];
+    const other = candidates[Number($("alternative").value)];
+    $("other-info").innerHTML = describe(other);
+    const example = $("worked-example");
+    const clue = modeNames[mode];
+    if (candidates.length === 1) {
+      example.textContent = `With ${model.points.length} points, “${clue}” rules out all 191 alternatives to ${formula(model.target)}. Try fewer points or a different clue type.`;
+    } else if (other.every((v,i) => v === model.target[i])) {
+      example.textContent = `${candidates.length} rules agree on all ${model.points.length} clues. Pick another matching rule above to compare its counts with the original.`;
+    } else {
+      const counts = model.points.map(p => Models.hits(other, p).length);
+      const current = model.points.indexOf(point);
+      const i = counts[current] !== model.actual[current] ? current
+        : counts.findIndex((n,j) => n !== model.actual[j]);
+      const pair = `${formula(model.target)} and ${formula(other)}`;
+      example.textContent = i < 0
+        ? `${pair} give identical counts at all ${model.points.length} points. None of the three clue types separates them on this grid.`
+        : `At (${model.points[i].join(", ")}), the counts for ${pair} are ${model.actual[i]} and ${counts[i]}. “${clue}” reports “${clueText(mode, counts[i]).toLowerCase()}” for both. Full counts separate them here.`;
+    }
   }
   function plot() {
     const {R, points, actual} = model;
@@ -313,7 +343,9 @@ function showProducts() {
       <p class="hint">A white dot marks the row or column that will be replaced. Tap a colored header to move the dot, then tap a white header to swap.</p>
       <div class="inspection" id="duplicates" aria-live="polite"></div>
     </div>
-    ${note("How is the best score calculated?", "Each selected row and column pair contributes one product. If 2 × 6 and 3 × 4 both appear, 12 scores just once. The calculator checks every pair of row and column subsets of the chosen sizes from 2 through 9. Swapping the two sets counts as a different choice if the sets differ. The best score applies only to this table and these sizes.")}`;
+    ${explanation("When do products repeat?",
+      "Two different cells give the same product when the ratio of their rows equals the reverse ratio of their columns. For example, 2/3 = 4/6, so 2 × 6 = 3 × 4. Both cells together earn one point for 12. Each extra occurrence counts as a repeat. Try swapping a row or column to break a matching pair of ratios.",
+      "The calculator checks every choice of rows and columns of the selected sizes from 2 through 9. For instance, four rows can be chosen in 70 ways and four columns in 70 ways, giving 70 × 70 = 4,900 selections. It counts each product once per selection and keeps the highest score. Compare the 4 × 4 and 5 × 5 tables. Can you avoid repeats in both?")}`;
   const buttons = [...$("table").querySelectorAll("button")];
   function draw() {
     const {rows,columns} = picks;
@@ -324,6 +356,14 @@ function showProducts() {
     $("score").innerHTML = `${freq.size}<small> / ${rows.length*columns.length} cells</small>`;
     $("record").textContent = freq.size === best.score ? "You reached the best score!" : "Best possible score is " + best.score;
     $("ways").textContent = `${fmt(best.ways)} of ${fmt(best.total)} selections reach ${best.score} distinct products.`;
+    const cells = rows.length * columns.length;
+    const lost = cells - freq.size;
+    const unavoidable = cells - best.score;
+    const repeats = n => n === 1 ? "1 repeat" : n + " repeats";
+    $("worked-example").textContent = `Your ${cells} cells give ${freq.size} distinct products and ${repeats(lost)}. ` +
+      (unavoidable === 0
+        ? `All ${cells} products can be different at this size.`
+        : `Even the best selection has ${repeats(unavoidable)}.`);
     for (const b of buttons) {
       const group = picks[b.dataset.axis];
       const i = group.indexOf(Number(b.dataset.value));

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="Three interactive math experiments by Ihsib Osmonaj. Explore independence, prime divisibility, and distinct products.">
+  <title>Math Lab — Interactive experiments</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="math.js"></script>
+  <script defer src="art.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <a href="#home" class="brand"><img src="assets/mark.svg" alt="" width="38" height="38">Math Lab</a>
+      <nav aria-label="Main">
+        <a href="#experiments" id="gallery-link">Experiments</a>
+        <button id="about-button" aria-haspopup="dialog">About</button>
+        <a class="source" href="https://github.com/ihsibo/math-lab" target="_blank" rel="noopener" aria-label="GitHub repository (opens in a new tab)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .4a11.9 11.9 0 0 0-3.76 23.2c.6.1.82-.26.82-.58v-2.2c-3.34.72-4.04-1.42-4.04-1.42-.55-1.38-1.33-1.75-1.33-1.75-1.09-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.07 1.82 2.8 1.3 3.48.99.11-.77.42-1.3.76-1.6-2.66-.31-5.46-1.33-5.46-5.91 0-1.31.47-2.38 1.24-3.22-.12-.31-.53-1.53.12-3.18 0 0 1.01-.32 3.3 1.23a11.6 11.6 0 0 1 6 0c2.29-1.55 3.29-1.23 3.29-1.23.65 1.65.24 2.87.12 3.18a4.63 4.63 0 0 1 1.23 3.22c0 4.59-2.81 5.59-5.49 5.9.44.37.82 1.1.82 2.22v3.26c0 .32.22.69.83.57A11.9 11.9 0 0 0 12 .4Z"/></svg>
+          <span>GitHub</span><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 16 16 4M5 4h11v11"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap" id="app">
+    <noscript>Enable JavaScript to run the three interactive experiments in this browser.</noscript>
+  </main>
+  <footer class="wrap">
+    <span>© 2026 Ihsib Osmonaj</span>
+    <a href="#home">Math Lab <span aria-hidden="true">↑</span></a>
+  </footer>
+  <dialog id="about" aria-labelledby="about-title">
+    <form method="dialog"><button class="close" aria-label="Close dialog">×</button></form>
+    <img src="assets/mark.svg" width="44" height="44" alt="">
+    <h2 id="about-title">About Math Lab</h2>
+    <p>I'm Ihsib Osmonaj. I built this small collection so you can change one assumption at a time and see what happens to the numbers.</p>
+    <p>Each experiment solves a finite problem in your browser. The results apply to the settings shown. Exploring examples can suggest a pattern, but a general claim still needs a proof.</p>
+    <p class="muted">Created with AI assistance for programming and mathematical checks.</p>
+  </dialog>
+</body>
+</html>
